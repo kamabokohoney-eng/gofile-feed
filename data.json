@@ -1,0 +1,75 @@
+{
+  "updatedAt": "2026-12-26 11:30 (デモ)",
+  "items": [
+    {
+      "author": "@sample_user1",
+      "avatar": "https://i.pravatar.cc/80?u=user1",
+      "text": "新しい資料まとめました。必要な方どうぞ。",
+      "tag": "資料",
+      "link": "https://gofile.io/d/example001",
+      "postUrl": "#",
+      "likes": 128,
+      "rts": 34,
+      "minutesAgo": 12,
+      "fileCount": 8,
+      "size": "245 MB",
+      "thumb": "https://picsum.photos/seed/doc1/400/250"
+    },
+    {
+      "author": "@media_share",
+      "avatar": "https://i.pravatar.cc/80?u=user2",
+      "text": "高画質版アップしました",
+      "tag": "動画",
+      "link": "https://gofile.io/d/example002",
+      "postUrl": "#",
+      "likes": 89,
+      "rts": 21,
+      "minutesAgo": 28,
+      "fileCount": 3,
+      "size": "1.4 GB",
+      "thumb": "https://picsum.photos/seed/video2/400/250"
+    },
+    {
+      "author": "@photo_dump",
+      "avatar": "https://i.pravatar.cc/80?u=user3",
+      "text": "イベント写真まとめ（全24枚）",
+      "tag": "画像",
+      "link": "https://gofile.io/d/example003",
+      "postUrl": "#",
+      "likes": 256,
+      "rts": 67,
+      "minutesAgo": 45,
+      "fileCount": 24,
+      "size": "186 MB",
+      "thumb": "https://picsum.photos/seed/photo3/400/250"
+    },
+    {
+      "author": "@hd_archive",
+      "avatar": "https://i.pravatar.cc/80?u=user8",
+      "text": "HD版まとめて置きました",
+      "tag": "動画",
+      "link": "https://gofile.io/d/example008",
+      "postUrl": "#",
+      "likes": 301,
+      "rts": 88,
+      "minutesAgo": 8,
+      "fileCount": 6,
+      "size": "2.1 GB",
+      "thumb": "https://picsum.photos/seed/hd8/400/250"
+    },
+    {
+      "author": "@clip_master",
+      "avatar": "https://i.pravatar.cc/80?u=user6",
+      "text": "今週のおすすめクリップまとめ",
+      "tag": "動画",
+      "link": "https://gofile.io/d/example006",
+      "postUrl": "#",
+      "likes": 198,
+      "rts": 52,
+      "minutesAgo": 18,
+      "fileCount": 12,
+      "size": "980 MB",
+      "thumb": "https://picsum.photos/seed/clip6/400/250"
+    }
+  ]
+}

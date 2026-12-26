@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GoFile Feed - Gofileリンクまとめ</title>
+  <meta name="description" content="Xで話題のGofileリンクをランキング形式でまとめたフィード">
+  <meta name="theme-color" content="#0e131f">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0e131f;
+      color: #edf2ff;
+      font: 14px system-ui, -apple-system, "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+    main, header > div {
+      max-width: 1100px;
+      margin: auto;
+      padding: 12px;
+    }
+    header {
+      background: #161c2c;
+      border-bottom: 1px solid #2a3348;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    h1 { font-size: 20px; margin: 0; font-weight: 650; }
+    .brand { color: #7aa2ff; font-size: 22px; }
+    .status {
+      margin-left: auto;
+      font-size: 11px;
+      color: #8e9bb3;
+    }
+    .notice {
+      border: 1px solid #3a4a68;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #b8c4d8;
+      font-size: 12px;
+      margin: 12px 0 14px;
+      background: #141a28;
+    }
+    .period-tabs {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .period-tabs button {
+      background: #1c2436;
+      border: 1px solid #35405a;
+      color: #c5d0e4;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .period-tabs button.active {
+      background: #2f4d8a;
+      border-color: #4a6db8;
+      color: #fff;
+      font-weight: 600;
+    }
+    input {
+      width: 100%;
+      background: #1c2436;
+      border: 1px solid #35405a;
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: inherit;
+      font: inherit;
+      margin-bottom: 12px;
+    }
+    .bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar h2 { font-size: 15px; margin: 0; font-weight: 600; }
+    .controls {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .controls button, .col-select button {
+      background: #1c2436;
+      border: 1px solid #35405a;
+      color: #c5d0e4;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .col-select {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .col-select span {
+      font-size: 12px;
+      color: #8e9bb3;
+      margin-right: 2px;
+    }
+    .col-select button.active {
+      background: #2f4d8a;
+      border-color: #4a6db8;
+      color: #fff;
+    }
+    #count {
+      display: block;
+      color: #8e9bb3;
+      font-size: 11px;
+      margin-bottom: 8px;
+    }
+
+    #feed {
+      display: grid;
+      gap: 10px;
+    }
+    #feed.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    #feed.cols-3 { grid-template-columns: repeat(3, 1fr); }
+
+    @media (max-width: 340px) {
+      #feed.cols-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    article {
+      background: #161c2c;
+      border: 1px solid #2a3348;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      padding: 6px 8px 0;
+    }
+    .rank {
+      font-size: 13px;
+      font-weight: 700;
+      color: #7aa2ff;
+    }
+    .rank.top1 { color: #ffd700; }
+    .rank.top2 { color: #c0c0c0; }
+    .rank.top3 { color: #cd7f32; }
+
+    .thumb-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #0c1018;
+    }
+    .thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-info {
+      padding: 6px 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      flex: 1;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .avatar {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #2a334a;
+      flex-shrink: 0;
+    }
+    .author {
+      color: #8eb4ff;
+      font-weight: 500;
+      font-size: 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag {
+      margin-left: auto;
+      background: #243352;
+      color: #a8c4ff;
+      border-radius: 8px;
+      padding: 1px 6px;
+      font-size: 9px;
+      flex-shrink: 0;
+    }
+    .text {
+      color: #d0d8e8;
+      font-size: 11.5px;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      font-size: 10px;
+      color: #8e9bb3;
+    }
+
+    .card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px 8px;
+      border-top: 1px solid #222a3c;
+      gap: 4px;
+      margin-top: auto;
+    }
+    .stats {
+      display: flex;
+      gap: 6px;
+      font-size: 10.5px;
+      color: #8e9bb3;
+    }
+    .actions { display: flex; gap: 3px; }
+    a.btn {
+      display: inline-block;
+      color: #a8c4ff;
+      text-decoration: none;
+      border: 1px solid #3d5278;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      white-space: nowrap;
+    }
+    a.btn.primary {
+      background: #2a4570;
+      border-color: #3d6aa8;
+      color: #e8f0ff;
+    }
+
+    footer {
+      margin-top: 24px;
+      border-top: 1px solid #2a3348;
+      padding-top: 12px;
+      color: #7a879e;
+      font-size: 11px;
+    }
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: #8e9bb3;
+    }
+    .loading {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: #8e9bb3;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <span class="brand">◈</span>
+      <h1>GoFile Feed</h1>
+      <span class="status" id="lastUpdate">データ読み込み中...</span>
+    </div>
+  </header>
+
+  <main>
+    <p class="notice">
+      データは外部の <code>data.json</code> から読み込んでいます。<br>
+      GitHubに置くことで更新できるようになります。
+    </p>
+
+    <div class="period-tabs">
+      <button class="active">24時間</button>
+      <button>新着</button>
+      <button>週間</button>
+      <button>急上昇</button>
+    </div>
+
+    <input id="q" type="search" placeholder="キーワード・投稿者・タグで検索">
+
+    <div class="bar">
+      <h2>ランキング</h2>
+      <div class="controls">
+        <div class="col-select">
+          <span>列</span>
+          <button data-cols="2" class="active">2</button>
+          <button data-cols="3">3</button>
+        </div>
+        <button id="sortTime">新しい順</button>
+        <button id="sortLikes">いいね順</button>
+      </div>
+    </div>
+    <small id="count"></small>
+
+    <section id="feed" class="cols-2">
+      <div class="loading">データを読み込んでいます...</div>
+    </section>
+
+    <footer>
+      掲載基準：共有許可を確認したリンクのみを想定しています。<br>
+      権利侵害の可能性がある場合は削除対応します。
+    </footer>
+  </main>
+
+  <script>
+    // ===== データ取得先 =====
+    // 同じフォルダの data.json を読みに行く（GitHub Pagesなら相対パスでOK）
+    const DATA_URL = "./data.json";
+
+    let data = [];
+    let sortMode = "likes";
+    let reverse = false;
+
+    const q = document.querySelector("#q");
+    const feed = document.querySelector("#feed");
+    const countEl = document.querySelector("#count");
+    const lastUpdateEl = document.querySelector("#lastUpdate");
+    const sortTimeBtn = document.querySelector("#sortTime");
+    const sortLikesBtn = document.querySelector("#sortLikes");
+    const periodBtns = document.querySelectorAll(".period-tabs button");
+    const colBtns = document.querySelectorAll(".col-select button");
+
+    function timeLabel(min) {
+      if (min < 60) return min + "分前";
+      return Math.floor(min / 60) + "時間前";
+    }
+
+    function setCols(n) {
+      feed.className = "cols-" + n;
+      colBtns.forEach(b => b.classList.toggle("active", Number(b.dataset.cols) === n));
+    }
+
+    function render() {
+      const keyword = q.value.toLowerCase().trim();
+      let items = data.filter(x => (x.author + " " + x.text + " " + x.tag).toLowerCase().includes(keyword));
+
+      if (sortMode === "likes") {
+        items.sort((a, b) => reverse ? a.likes - b.likes : b.likes - a.likes);
+      } else {
+        items.sort((a, b) => reverse ? b.minutesAgo - a.minutesAgo : a.minutesAgo - b.minutesAgo);
+      }
+
+      countEl.textContent = items.length + " 件";
+      feed.replaceChildren();
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "empty";
+        empty.textContent = "該当する項目はありません";
+        feed.append(empty);
+        return;
+      }
+
+      items.forEach((x, i) => {
+        const rankNum = i + 1;
+        const article = document.createElement("article");
+
+        const rankRow = document.createElement("div");
+        rankRow.className = "rank-row";
+        const rank = document.createElement("span");
+        rank.className = "rank" + (rankNum <= 3 ? " top" + rankNum : "");
+        rank.textContent = rankNum;
+        rankRow.append(rank);
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "thumb-wrap";
+        const thumb = document.createElement("img");
+        thumb.className = "thumb";
+        thumb.src = x.thumb || "";
+        thumb.alt = "";
+        thumb.loading = "lazy";
+        thumbWrap.append(thumb);
+
+        const info = document.createElement("div");
+        info.className = "card-info";
+
+        const header = document.createElement("div");
+        header.className = "card-header";
+        const avatar = document.createElement("img");
+        avatar.className = "avatar";
+        avatar.src = x.avatar || "";
+        avatar.alt = "";
+        avatar.loading = "lazy";
+        const author = document.createElement("span");
+        author.className = "author";
+        author.textContent = x.author || "";
+        const tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = x.tag || "";
+        header.append(avatar, author, tag);
+
+        const text = document.createElement("div");
+        text.className = "text";
+        text.textContent = x.text || "";
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML = `<span>📁${x.fileCount || 0}件</span><span>💾${x.size || "-"}</span><span>🕒${timeLabel(x.minutesAgo || 0)}</span>`;
+
+        info.append(header, text, meta);
+
+        const bottom = document.createElement("div");
+        bottom.className = "card-bottom";
+        const stats = document.createElement("div");
+        stats.className = "stats";
+        stats.innerHTML = `<span>❤️${x.likes || 0}</span><span>🔁${x.rts || 0}</span>`;
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        const gofileBtn = document.createElement("a");
+        gofileBtn.className = "btn primary";
+        gofileBtn.href = x.link || "#";
+        gofileBtn.target = "_blank";
+        gofileBtn.rel = "noopener";
+        gofileBtn.textContent = "開く";
+        const xBtn = document.createElement("a");
+        xBtn.className = "btn";
+        xBtn.href = x.postUrl || "#";
+        xBtn.target = "_blank";
+        xBtn.rel = "noopener";
+        xBtn.textContent = "元";
+        actions.append(gofileBtn, xBtn);
+        bottom.append(stats, actions);
+
+        article.append(rankRow, thumbWrap, info, bottom);
+        feed.append(article);
+      });
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(DATA_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        data = Array.isArray(json) ? json : (json.items || []);
+        lastUpdateEl.textContent = json.updatedAt ? ("更新: " + json.updatedAt) : "読み込み完了";
+        render();
+      } catch (e) {
+        console.error(e);
+        lastUpdateEl.textContent = "データ読み込み失敗";
+        feed.innerHTML = `<div class="empty">data.json の読み込みに失敗しました。<br>同じフォルダに data.json があるか確認してください。</div>`;
+      }
+    }
+
+    colBtns.forEach(btn => {
+      btn.addEventListener("click", () => setCols(Number(btn.dataset.cols)));
+    });
+
+    periodBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        periodBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    q.addEventListener("input", render);
+
+    sortTimeBtn.addEventListener("click", () => {
+      if (sortMode === "time") reverse = !reverse;
+      else { sortMode = "time"; reverse = false; }
+      sortTimeBtn.textContent = reverse ? "古い順" : "新しい順";
+      sortLikesBtn.textContent = "いいね順";
+      render();
+    });
+
+    sortLikesBtn.addEventListener("click", () => {
+      if (sortMode === "likes") reverse = !reverse;
+      else { sortMode = "likes"; reverse = false; }
+      sortLikesBtn.textContent = reverse ? "いいね少ない順" : "いいね順";
+      sortTimeBtn.textContent = "新しい順";
+      render();
+    });
+
+    setCols(2);
+    loadData();
+  </script>
+</body>
+</html>
